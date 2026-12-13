@@ -46,7 +46,13 @@ public readonly struct TelemetrySpan : IDisposable, IEquatable<TelemetrySpan>
                           : name;
 
         __parent   = parent;
-        __id       = Convert.ToHexString(RandomNumberGenerator.GetBytes(randomIDLength ?? RandomIDLength));
+        int length = randomIDLength ?? RandomIDLength;
+        Span<byte> bytes = length <= 128
+                               ? stackalloc byte[length]
+                               : new byte[length];
+
+        RandomNumberGenerator.Fill(bytes);
+        __id = Convert.ToHexString(bytes);
         __activity = Activity.Current = source.StartActivity(DisplayName);
         __activity?.AddEvent(new ActivityEvent("Start", DateTimeOffset.UtcNow));
     }

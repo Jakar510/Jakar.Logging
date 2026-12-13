@@ -35,7 +35,13 @@ public static class Enricher
         where TEnum : unmanaged, Enum => new(name, new ScalarValue(value.ToString()));
 
 
-    public static LogEventProperty GetProperty( TimeSpan[]                                 value,       string             name ) => new(name, new SequenceValue(value.Select(v => new ScalarValue(v))));
+    public static LogEventProperty GetProperty( TimeSpan[] value, string name )
+    {
+        LogEventPropertyValue[] values = new LogEventPropertyValue[value.Length];
+        for ( int i = 0; i < value.Length; i++ ) { values[i] = new ScalarValue(value[i]); }
+
+        return new LogEventProperty(name, new SequenceValue(values));
+    }
     public static LogEventProperty GetProperty( string?                                    description, ActivityStatusCode code ) => new(nameof(Activity.Status), new StructureValue([GetProperty(description, "Description"), GetProperty(code, "Code")]));
     public static LogEventProperty GetProperty( IEnumerable<ActivityEvent>                 events,      string             name ) => new(name, GetPropertyValue(events));
     public static LogEventProperty GetProperty( ActivityEvent                              value )              => new(value.Name, new StructureValue([GetProperty(value.Timestamp, nameof(ActivityEvent.Timestamp)), GetProperty(value.Tags, nameof(ActivityEvent.Tags))]));
@@ -63,9 +69,9 @@ public static class Enricher
                                                                                             };
 
     public static StructureValue GetPropertyValue( ActivityEvent                              value )  => new([GetProperty(value.Name, nameof(ActivityEvent.Name)), GetProperty(value.Timestamp, nameof(ActivityEvent.Timestamp)), GetProperty(value.Tags, nameof(ActivityEvent.Tags))]);
-    public static SequenceValue  GetPropertyValue( IEnumerable<ActivityEvent>                 events ) => new(events.OrderBy(static x => x.Timestamp).Select(GetPropertyValue));
-    public static StructureValue GetPropertyValue( IEnumerable<KeyValuePair<string, string?>> value )  => new(value.OrderBy(static x => x.Key).Select(GetProperty));
-    public static StructureValue GetPropertyValue( IEnumerable<KeyValuePair<string, object?>> value )  => new(value.OrderBy(static x => x.Key).Select(GetPropertyValue));
+    public static SequenceValue GetPropertyValue( IEnumerable<ActivityEvent> events ) => new(SortedValues.Events(events));
+    public static StructureValue GetPropertyValue( IEnumerable<KeyValuePair<string, string?>> value ) => new(SortedValues.Properties(value));
+    public static StructureValue GetPropertyValue( IEnumerable<KeyValuePair<string, object?>> value ) => new(SortedValues.Properties(value));
 
 
     public static KeyValuePair<ScalarValue, LogEventPropertyValue> GetPropertyValue( string?           value, string name ) => new(new ScalarValue(name), new ScalarValue(value));

@@ -59,7 +59,7 @@ public sealed class ActivityEnricher( AppLoggerOptions options ) : ILogEventEnri
 
         if ( property is not LogEventProperty logProperty )
         {
-            logProperty = Enricher.GetProperty(activity.GetTraceID(), SPAN_ID);
+            logProperty = Enricher.GetProperty(activity.GetSpanID(), SPAN_ID);
             activity.SetCustomProperty(SPAN_ID_KEY, logProperty);
         }
 
@@ -71,7 +71,7 @@ public sealed class ActivityEnricher( AppLoggerOptions options ) : ILogEventEnri
 
         if ( property is not LogEventProperty logProperty )
         {
-            logProperty = Enricher.GetProperty(activity.GetTraceID(), PARENT_ID);
+            logProperty = Enricher.GetProperty(activity.GetTraceID(), TRACE_ID);
             activity.SetCustomProperty(TRACE_ID_KEY, logProperty);
         }
 

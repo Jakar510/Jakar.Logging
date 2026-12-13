@@ -38,8 +38,7 @@ public readonly record struct SpanDuration( double Value, SpanDuration.Range Uni
     {
         if ( string.IsNullOrWhiteSpace(format) ) { return ToString(); }
 
-        FormattableString result = $"{format} {Value} {Unit}";
-        return result.ToString(formatProvider);
+        return string.Create(formatProvider, $"{format} {Value} {Unit}"); // no FormattableString, no boxing
     }
     public bool TryFormat( Span<char> destination, out int charsWritten, ReadOnlySpan<char> format, IFormatProvider? provider = null ) =>
         format.IsWhiteSpace()

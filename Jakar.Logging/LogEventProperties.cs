@@ -13,7 +13,13 @@ namespace Jakar.Extensions;
 public static class LogEventProperties
 {
     public static LogEventProperty GetProperty( AppVersion                value, string name ) => new(name, new ScalarValue(value.ToString()));
-    public static LogEventProperty GetProperty( GcGenerationInformation[] value, string name ) => new(name, new SequenceValue(value.Select(static v => v.GetProperty())));
+    public static LogEventProperty GetProperty( GcGenerationInformation[] value, string name )
+    {
+        LogEventPropertyValue[] values = new LogEventPropertyValue[value.Length];
+        for ( int i = 0; i < value.Length; i++ ) { values[i] = value[i].GetProperty(); }
+
+        return new LogEventProperty(name, new SequenceValue(values));
+    }
     public static KeyValuePair<ScalarValue, LogEventPropertyValue> GetPropertyValue( AppVersion value, string name ) => new(new ScalarValue(name), new ScalarValue(value.ToString()));
 
 
